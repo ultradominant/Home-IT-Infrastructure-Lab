@@ -1,0 +1,48 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+secrets/
+credentials/
+
+# Backups
+backups/
+*.bak
+*.backup
+grafana-backup.*
+grafana-migration.*
+
+# Virtual machine images
+*.qcow2
+*.vdi
+*.vmdk
+*.iso
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*~
+
+# Python
+__pycache__/
+.venv/
+
+# IDE and editor files
+.idea/
+.vscode/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
