@@ -6,7 +6,7 @@ security and infrastructure automation.
 
 ## Project Status
 
-Version: v0.1 — Monitoring and Infrastructure Foundation
+Version: v0.1 - Monitoring and Infrastructure Foundation
 
 ## Key Achievements
 
