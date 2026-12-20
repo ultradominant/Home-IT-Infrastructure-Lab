@@ -1,0 +1,777 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: infrastructure
+      folder: Infrastructure Monitoring
+      interval: 10s
+      rules:
+        - uid: fg7k8q1lwewhsf
+          title: NodeExporterDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: up{job="node"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: Prometheus has been unable to scrape Node Exporter metrics for at least one minute. Check the service status, TCP port 9100, network connectivity and system logs.
+            summary: Node Exporter is unavailable
+          labels:
+            environment: lab
+            service: node-exporter
+            severity: critical
+          isPaused: false
+        - uid: dg7rr3nfnpywwa
+          title: HighCPUUsage
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: |-
+                    100 * (1 - avg by (instance) (
+                      rate(node_cpu_seconds_total{job="node", mode="idle"}[1m])
+                    ))
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 75
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 65
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: |-
+                CPU utilization exceeded 75% for 5 minutes.
+                Current CPU usage: {{ printf "%.2f" $values.A.Value }}%
+                Recovery threshold: 65%.
+
+                Check running processes and system load.
+            summary: High CPU utilization on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: warning
+          isPaused: false
+        - uid: cg7uttosyearke
+          title: HighMemoryUsage
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: |-
+                    100 * (1 -
+                      node_memory_MemAvailable_bytes{job="node"}
+                      /
+                      node_memory_MemTotal_bytes{job="node"}
+                    )
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 80
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 70
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: |-
+                Current memory usage: {{ printf "%.2f" $values.A.Value }}%.
+                Alert threshold: 80%.
+                Recovery threshold: 70%.
+                Pending period: 5 minutes.
+
+                Check memory-intensive processes, available memory and swap utilization.
+            summary: High memory utilization on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: warning
+          isPaused: false
+        - uid: eg7uul84upds0b
+          title: LowDiskSpace
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: |-
+                    100 *
+                    node_filesystem_avail_bytes{job="node", mountpoint="/"}
+                    /
+                    node_filesystem_size_bytes{job="node", mountpoint="/"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 20
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 25
+                        type: gt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: |-
+                Mount point: {{ $labels.mountpoint }}
+                Available disk space: {{ printf "%.2f" $values.A.Value }}%.
+
+                Alert threshold: below 20%.
+                Recovery threshold: above 25%.
+                Pending period: 5 minutes.
+
+                Check filesystem utilization, large files, logs and deleted files held open by processes.
+            summary: Low disk space on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: warning
+          isPaused: false
+        - uid: bg7uvi5opskjkd
+          title: CriticalDiskSpace
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: |-
+                    100 *
+                    node_filesystem_avail_bytes{job="node", mountpoint="/"}
+                    /
+                    node_filesystem_size_bytes{job="node", mountpoint="/"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 10
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 15
+                        type: gt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: |-
+                Mount point: {{ $labels.mountpoint }}
+                Available disk space: {{ printf "%.2f" $values.A.Value }}%.
+
+                Alert threshold: below 10%.
+                Recovery threshold: above 15%.
+                Pending period: 2 minutes.
+
+                Immediate investigation required. Identify large files, log growth and filesystem usage.
+            summary: Critical disk space on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: critical
+          isPaused: false
+        - uid: bg7uw8jtzdb0gd
+          title: LowInodeSpace
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: |-
+                    100 *
+                    node_filesystem_files_free{job="node", mountpoint="/"}
+                    /
+                    node_filesystem_files{job="node", mountpoint="/"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 15
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 20
+                        type: gt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: |-
+                Mount point: {{ $labels.mountpoint }}
+                Available inodes: {{ printf "%.2f" $values.A.Value }}%.
+
+                Alert threshold: below 15%.
+                Recovery threshold: above 20%.
+
+                Check directories containing excessive numbers of small files.
+            summary: Low available inode count on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: warning
+          isPaused: false
+        - uid: ag7uwqe1x22v4a
+          title: FilesystemReadOnly
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                exemplar: false
+                expr: node_filesystem_readonly{job="node", mountpoint="/"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 30s
+          annotations:
+            description: |-
+                Mount point: {{ $labels.mountpoint }}
+                Device: {{ $labels.device }}
+
+                Filesystem is mounted in read-only mode when this alert is firing.
+
+                Check kernel logs, filesystem errors and storage health.
+            summary: Read-only filesystem on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: linux
+            severity: critical
+          isPaused: false
+        - uid: dg7ux34opwirkb
+          title: NginxDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: nginx_up{job="nginx"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 30s
+          annotations:
+            description: |-
+                Nginx exporter cannot successfully collect Nginx metrics.
+
+                Check nginx.service, stub_status configuration and Nginx logs.
+            summary: Nginx is unavailable on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: nginx
+            severity: critical
+          isPaused: false
+        - uid: cg7ux8abg95hce
+          title: WebsiteDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: probe_success{job="blackbox_http"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 30s
+          annotations:
+            description: |-
+                HTTP availability probe failed.
+
+                Check Nginx, HTTP response status, network connectivity and firewall rules.
+            summary: 'Website is unavailable: {{ $labels.instance }}'
+          labels:
+            environment: lab
+            service: website
+            severity: critical
+          isPaused: false
+        - uid: dg7uy7xsfjrb4f
+          title: HighWebsiteLatency
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                exemplar: false
+                expr: |-
+                    probe_duration_seconds{job="blackbox_http"}
+                    *
+                    probe_success{job="blackbox_http"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                      unloadEvaluator:
+                        params:
+                            - 0.5
+                        type: lt
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: |-
+                Successful probe duration: {{ printf "%.3f" $values.A.Value }} seconds.
+
+                Alert threshold: 1 second.
+                Recovery threshold: 0.5 seconds.
+
+                Check server resources, network latency and HTTP response timings.
+            summary: High website latency on {{ $labels.instance }}
+          labels:
+            environment: lab
+            service: website
+            severity: warning
+          isPaused: false
+        - uid: fg7uye2plr94we
+          title: ExporterDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: up{job=~"nginx|blackbox_exporter|blackbox_http"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: |-
+                Scrape target: {{ $labels.instance }}
+                Job: {{ $labels.job }}
+
+                Prometheus cannot successfully scrape the target.
+
+                Check exporter services, network connectivity, firewall and scrape configuration.
+            summary: Metrics collection failed for {{ $labels.job }}
+          labels:
+            environment: lab
+            service: monitoring
+            severity: critical
+          isPaused: false
+        - uid: dg7uyh3w0zk00b
+          title: PrometheusConfigReloadFailed
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: prometheus_config_last_reload_successful{job="prometheus"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: |-
+                The last Prometheus configuration reload was unsuccessful.
+
+                Check Prometheus logs and validate the configuration using promtool check config.
+            summary: Prometheus configuration reload failed
+          labels:
+            environment: lab
+            service: monitoring
+            severity: warning
+          isPaused: false
