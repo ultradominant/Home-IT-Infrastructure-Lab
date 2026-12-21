@@ -21,7 +21,6 @@ IP: 192.168.122.85
 | 192.168.122.228 | 80/tcp | HTTP monitoring |
 | 192.168.122.228 | 9100/tcp | Node Exporter |
 | 192.168.122.228 | 9113/tcp | Nginx Exporter |
-| 192.168.122.1 | 80/tcp | Administrative HTTP access |
 
 Configured rules:
 
@@ -29,7 +28,7 @@ Configured rules:
     ufw allow from 192.168.122.228 to any port 9100 proto tcp
     ufw allow from 192.168.122.228 to any port 9113 proto tcp
     ufw allow from 192.168.122.228 to any port 80 proto tcp
-    ufw allow from 192.168.122.1 to any port 80 proto tcp
+
 The Nginx stub_status endpoint is restricted to 127.0.0.1:8080.
 
 ## srv-monitoring-01
@@ -60,4 +59,4 @@ Grafana and Prometheus are accessed through SSH local port forwarding.
 - Implement SSH key-based authentication.
 - Automate firewall configuration management.
 
-Last verified: 2026-12-21.
+Last verified: 2026-12-20.
