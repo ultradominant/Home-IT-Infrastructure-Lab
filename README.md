@@ -135,6 +135,18 @@ A local ApacheBench test completed 1,000 HTTP requests with
 
 This was a local laboratory test, not a production capacity benchmark.
 
+## Monitoring Screenshots
+
+### Linux Infrastructure Monitoring
+
+![Linux Monitoring](docs/screenshots/01-linux-monitoring.webp)
+
+### Nginx and HTTP Availability
+
+![Nginx Monitoring](docs/screenshots/02-nginx-http-monitoring.webp)
+
+[View all 11 screenshots and testing evidence](docs/screenshots/README.md)
+
 ## Repository Structure
 
     applications/       Nginx configuration and static application
