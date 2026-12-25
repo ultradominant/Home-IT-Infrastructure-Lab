@@ -13,9 +13,9 @@ Version: v0.1 - Monitoring and Infrastructure Foundation
 - Deployed two Ubuntu Server virtual machines using KVM/QEMU.
 - Configured a static web application served by Nginx.
 - Implemented centralized infrastructure and service monitoring.
-- Configured six Prometheus scrape targets.
-- Built four Grafana dashboards with 42 monitoring panels.
-- Configured 12 Grafana alert rules.
+- Configured eight Prometheus scrape targets.
+- Built four Grafana dashboards with 44 monitoring panels.
+- Configured 13 Grafana alert rules.
 - Implemented severity-based Telegram alert routing.
 - Tested alert firing and recovery scenarios.
 - Automated Grafana alert configuration migration using Bash and REST API.
@@ -80,11 +80,11 @@ flowchart TD
 
 | Dashboard | Panels |
 |---|---:|
-| Linux Monitoring - Monitoring Server | 9 |
-| Linux Monitoring - Web Server | 9 |
+| Linux Monitoring - Monitoring Server | 10 |
+| Linux Monitoring - Web Server | 10 |
 | Nginx Monitoring | 15 |
 | Prometheus Monitoring Health | 9 |
-| Total | 42 |
+| Total | 44 |
 
 Monitoring covers:
 
@@ -96,10 +96,11 @@ Monitoring covers:
 - Nginx connections and request rates
 - HTTP availability and response time
 - Prometheus scrape health
+- SSH availability and banner verification
 
 ## Alerting
 
-The monitoring stack includes 12 alert rules covering:
+The monitoring stack includes 13 alert rules covering:
 
 - High CPU and memory utilization
 - Low and critical disk space
@@ -110,6 +111,7 @@ The monitoring stack includes 12 alert rules covering:
 - Website availability and latency
 - Exporter failures
 - Prometheus configuration reload failures
+- SSH availability failures
 
 Alerting uses pending periods, recovery thresholds where configured,
 severity labels and centralized notification policies.
@@ -129,6 +131,9 @@ severity labels and centralized notification policies.
 | Grafana migration script | Configuration verified |
 | Migration script repeat execution | No further updates required |
 | Network access restrictions | Verified |
+| SSH public-key authentication | Verified on both servers |
+| SSH network failure simulation | Firing and recovery verified |
+| Prometheus targets after SSH integration | 8/8 UP |
 
 A local ApacheBench test completed 1,000 HTTP requests with
 10 concurrent clients and zero failed requests.
@@ -147,6 +152,45 @@ This was a local laboratory test, not a production capacity benchmark.
 
 [View all 11 screenshots and testing evidence](docs/screenshots/README.md)
 
+## SSH Administration and Security Hardening
+
+Implemented secure remote administration and SSH availability monitoring across `srv-web-01` and `srv-monitoring-01`.
+
+### Security Configuration
+
+- Dedicated Ed25519 SSH keys for each server.
+- Passphrase-protected private keys.
+- SSH client configuration with host aliases and dedicated identities.
+- Disabled password and keyboard-interactive authentication.
+- Disabled direct root login, SSH agent forwarding and X11 forwarding.
+- Source-based SSH access restrictions using UFW.
+- Secure access to Grafana and Prometheus through SSH local port forwarding.
+
+### SSH Monitoring
+
+Integrated SSH availability checks into the existing monitoring infrastructure using Blackbox Exporter, Prometheus and Grafana.
+
+- SSH banner verification for both Linux servers.
+- Remote network probe for `srv-web-01`.
+- Local loopback probe for `srv-monitoring-01`.
+- SSH availability panels in both Linux dashboards.
+- Critical `SSHDown` alert with a 1-minute pending period.
+- Telegram notifications for service unavailability and recovery.
+
+### Validation and Incident Recovery
+
+- Verified successful public-key authentication.
+- Confirmed rejection of password-based authentication.
+- Validated SSH configuration and service reload.
+- Investigated SSH agent signing failures and OpenSSH PerSourcePenalties.
+- Simulated SSH network unavailability by removing a firewall rule.
+- Restored connectivity and verified Grafana alert recovery.
+- Confirmed Telegram Firing and Resolved notifications.
+
+[Detailed SSH documentation, configuration and testing evidence](docs/security/ssh-hardening.md)
+
+![SSH Availability Monitoring](docs/screenshots/ssh/09-monitoring-tunnel-browser.webp)
+
 ## Repository Structure
 
     applications/       Nginx configuration and static application
@@ -154,6 +198,7 @@ This was a local laboratory test, not a production capacity benchmark.
     networking/         Firewall and network documentation
     scripts/            Infrastructure automation scripts
     docs/               Operational documentation
+    security/           SSH client and server security configurations
 
 ## Configuration Files
 
@@ -183,19 +228,22 @@ This was a local laboratory test, not a production capacity benchmark.
 - Telegram contact point credentials must be configured separately.
 - Grafana dashboard provisioning requires additional setup.
 - Not all alert rules have been tested through failure injection.
-- Notification delivery after the final routing migration requires retesting.
+- SSH alert notification delivery verified; other alert rules require further testing.
 - CI/CD is planned but not yet implemented.
+- SSH monitoring verifies banner availability, not successful user authentication.
+- Local SSH monitoring cannot detect a complete monitoring server outage.
+- The Grafana migration script requires revision for the expanded alert rule set.
 
 ## Roadmap
 
 - GitHub Actions CI and automated security scanning.
-- Linux administration and SSH hardening.
 - Backup and recovery procedures.
 - Windows Server and Active Directory.
 - Backend application and database integration.
 - Ansible and Terraform.
 - Docker and Kubernetes.
 - Automated application deployment.
+- Advanced Linux system administration.
 
 ## Author
 
