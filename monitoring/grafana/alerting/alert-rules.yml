@@ -667,7 +667,7 @@ groups:
               datasourceUid: fg7joi4gmyzuob
               model:
                 editorMode: code
-                expr: up{job=~"nginx|blackbox_exporter|blackbox_http"}
+                expr: up{job=~"nginx|blackbox_exporter|blackbox_http|blackbox_ssh"}
                 instant: true
                 intervalMs: 1000
                 legendFormat: __auto
@@ -774,4 +774,61 @@ groups:
             environment: lab
             service: monitoring
             severity: warning
+          isPaused: false
+        - uid: bg8bo4fkx1r0gb
+          title: SSHDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7joi4gmyzuob
+              model:
+                editorMode: code
+                expr: probe_success{job="blackbox_ssh"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: |-
+                SSH banner probe failed. Check network connectivity,
+                firewall rules, ssh.service and ssh.socket.
+            summary: SSH is unavailable on {{ $labels.hostname }}
+          labels:
+            environment: lab
+            service: ssh
+            severity: critical
           isPaused: false

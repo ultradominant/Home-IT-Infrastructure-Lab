@@ -1,0 +1,16 @@
+# Example only: merge with existing ~/.ssh/config, do not overwrite it.
+Host web
+    HostName 192.168.122.85
+    User darwint
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_web
+    IdentitiesOnly yes
+    ForwardAgent no
+
+Host monitoring
+    HostName 192.168.122.228
+    User darmoni
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519_monitoring
+    IdentitiesOnly yes
+    ForwardAgent no
