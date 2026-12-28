@@ -6,7 +6,7 @@ security and infrastructure automation.
 
 ## Project Status
 
-Version: v0.1 - Monitoring and Infrastructure Foundation
+Version: v0.2 - Linux Process Management and Resource Diagnostics
 
 ## Key Achievements
 
@@ -21,12 +21,16 @@ Version: v0.1 - Monitoring and Infrastructure Foundation
 - Automated Grafana alert configuration migration using Bash and REST API.
 - Restricted network access using UFW and SSH tunneling.
 - Version-controlled infrastructure configurations using Git.
+- Investigated Linux processes, threads, CPU scheduling and resource limits.
+- Reproduced controlled cgroup OOM and file descriptor exhaustion scenarios.
+- Completed service audits and resource troubleshooting with documented practical evidence.
 
 ## Technology Stack
 
 | Area | Technologies |
 |---|---|
 | Operating Systems | Linux Mint, Ubuntu Server |
+| Linux Diagnostics | procfs, ps, htop, vmstat, lsof, ss, cgroups, PSI |
 | Virtualization | KVM, QEMU, libvirt |
 | Networking | TCP/IP, NAT, SSH, UFW |
 | Web Server | Nginx |
@@ -191,6 +195,29 @@ Integrated SSH availability checks into the existing monitoring infrastructure u
 
 ![SSH Availability Monitoring](docs/screenshots/ssh/09-monitoring-tunnel-browser.webp)
 
+## Linux Processes and Resource Management
+
+Completed a practical Linux administration module on `srv-web-01`, focused
+on process lifecycle, resource isolation and service troubleshooting.
+
+- Process and thread inspection using procfs, PID, PPID, TID and TGID.
+- Process signals, nice values, CPU affinity and load average analysis.
+- Memory diagnostics, swap, RSS, VSZ and controlled cgroup OOM.
+- File descriptors, sockets, resource limits and controlled EMFILE testing.
+- Zombie and orphan process investigation.
+- CPU, memory and I/O pressure analysis using PSI and vmstat.
+- Read-only Nginx and SSH service audits and HTTP availability checks.
+- Initial Bash script for process diagnostics.
+
+The module includes 25 laboratory screenshots and 15 assessment screenshots,
+experiment results, a command reference and an internal learning assessment.
+
+- [Module overview](linux/process-management/README.md)
+- [Laboratory experiments](linux/process-management/labs.md)
+- [Command reference](linux/process-management/commands.md)
+- [Practical assessment](linux/process-management/assessment.md)
+- [Screenshots and evidence](linux/process-management/evidence/README.md)
+
 ## Repository Structure
 
     applications/       Nginx configuration and static application
@@ -199,6 +226,7 @@ Integrated SSH availability checks into the existing monitoring infrastructure u
     scripts/            Infrastructure automation scripts
     docs/               Operational documentation
     security/           SSH client and server security configurations
+    linux/              Linux administration and resource diagnostics
 
 ## Configuration Files
 
@@ -243,7 +271,8 @@ Integrated SSH availability checks into the existing monitoring infrastructure u
 - Ansible and Terraform.
 - Docker and Kubernetes.
 - Automated application deployment.
-- Advanced Linux system administration.
+- Linux users, groups, permissions and ACLs.
+- Bash scripting, storage and advanced Linux administration.
 
 ## Author
 
